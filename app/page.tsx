@@ -49,7 +49,14 @@ function SpeakerButton({ text, label = "השמיעו" }: { text: string; label?:
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
 
   function chooseHebrewVoice(voices: SpeechSynthesisVoice[]) {
-    const hebrewVoices = voices.filter((voice) => voice.lang.toLowerCase().startsWith("he"));
+    // Hebrew voices are usually tagged "he"/"he-IL", but some platforms
+    // (notably Android/Chrome TTS engines) still ship the legacy ISO 639-1
+    // code "iw" for Hebrew, so both must be checked or those voices are
+    // silently skipped and the browser falls back to a non-Hebrew voice.
+    const hebrewVoices = voices.filter((voice) => {
+      const lang = voice.lang.toLowerCase();
+      return lang.startsWith("he") || lang.startsWith("iw");
+    });
     return hebrewVoices.find((voice) => /natural|premium|enhanced|google/i.test(voice.name)) ?? hebrewVoices[0];
   }
 
